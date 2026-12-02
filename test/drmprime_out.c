@@ -151,6 +151,13 @@ fail:
     return NULL;
 }
 
+static void drmprime_out_fd_not_owned_cb(void * v, int fd)
+{
+    // The caller owns the fd, e.g. SDL, which keeps using it after we're done
+    (void)v;
+    (void)fd;
+}
+
 drmprime_out_env_t* drmprime_out_new_fd(int fd)
 {
     drmprime_out_env_t* const dpo = calloc(1, sizeof(*dpo));
@@ -163,7 +170,7 @@ drmprime_out_env_t* drmprime_out_new_fd(int fd)
             .v = NULL,
             .max_level = DRMU_LOG_LEVEL_ALL
         };
-        if ((dpo->du = drmu_env_new_fd(fd, &log)) == NULL)
+        if ((dpo->du = drmu_env_new_fd2(fd, &log, drmprime_out_fd_not_owned_cb, NULL)) == NULL)
             goto fail;
     }
     drmu_env_restore_enable(dpo->du);
